@@ -4027,7 +4027,7 @@ PrefabInstance:
       objectReference: {fileID: 109962323}
     - target: {fileID: 6736140835031990505, guid: d0bee6367ed69cd479961ca6458d20ea, type: 3}
       propertyPath: m_VersionIndex
-      value: 1955
+      value: 1958
       objectReference: {fileID: 0}
     - target: {fileID: 7636522859939059922, guid: d0bee6367ed69cd479961ca6458d20ea, type: 3}
       propertyPath: m_Name
@@ -9559,7 +9559,7 @@ PrefabInstance:
       objectReference: {fileID: 792690110}
     - target: {fileID: 6736140835031990505, guid: d0bee6367ed69cd479961ca6458d20ea, type: 3}
       propertyPath: m_VersionIndex
-      value: 1955
+      value: 1958
       objectReference: {fileID: 0}
     - target: {fileID: 7636522859939059922, guid: d0bee6367ed69cd479961ca6458d20ea, type: 3}
       propertyPath: m_Name
@@ -11033,6 +11033,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 687343395, guid: f37fee8a72a3e7c4283f04c9f67429aa, type: 3}
+      propertyPath: _defaultConfiguration.ExtraPeers
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 5753835328593834074, guid: f37fee8a72a3e7c4283f04c9f67429aa, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: -58.017822
