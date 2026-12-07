@@ -54,6 +54,11 @@ public class PlayerMovement : NetworkBehaviour
             _velocity.y += JumpForce;
         }
 
+        Debug.Log(_controller);
+        Debug.Log(move);
+        Debug.Log(_velocity);
+        Debug.Log(Runner.DeltaTime);
+
         _controller.Move(move + _velocity * Runner.DeltaTime);
 
         if(move != Vector3.zero) 

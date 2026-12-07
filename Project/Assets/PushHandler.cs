@@ -1,37 +1,67 @@
-using UnityEngine;
 using Fusion;
+using UnityEngine;
 
 public class PushHandler : NetworkBehaviour
 {
-    [SerializeField] private float _toxicSpeedThreshold = 3.5f;
+    [SerializeField] private float _pushSpeed = 4f;
     [SerializeField] private int _toxicityPenalty = 20;
     [SerializeField] private float _cooldown = 1.5f;
 
+    private float speed = 0.0f;
+
     private float _lastPenaltyTime;
 
-    public void RequestAuthority()
+    // Called by PlayerPhysicsPush when the player walks into the crate
+    public void Push(Vector3 direction)
     {
+        if (Object == null) return;
+
+        // Claim authority if we don't have it yet
         if (!Object.HasStateAuthority)
         {
             Object.RequestStateAuthority();
         }
+
+        // Move the transform directly so NetworkTransform syncs it cleanly to all clients
+        if (Object.HasStateAuthority)
+        {
+            transform.position += direction.normalized * _pushSpeed * Runner.DeltaTime;
+     
+        }
+    }
+
+    public override void FixedUpdateNetwork()
+    {
+        if (!Physics.Raycast(transform.position, -transform.up, 10.0f, LayerMask.GetMask("Ground")))
+        {
+            speed -= 9.81f * Runner.DeltaTime;
+            transform.position += new Vector3(0, speed, 0) * Runner.DeltaTime;
+        }
+    }
+
+    // Detects when the pushed crate collides with another player
+    private void OnTriggerEnter(Collider other)
+    {
+        CheckPlayerHit(other.gameObject);
     }
 
     private void OnCollisionEnter(Collision collision)
     {
-        // Only penalize the local player who currently owns authority over the pushed cube
-        if (!Object || !Object.HasStateAuthority) return;
+        CheckPlayerHit(collision.gameObject);
+    }
 
-        // Check if the cube hit another player (who has a PlayerMovement component)
-        var hitPlayer = collision.gameObject.GetComponent<PlayerMovement>();
-        if (hitPlayer == null || hitPlayer.HasStateAuthority) return; // Ignore hitting yourself
+    private void CheckPlayerHit(GameObject hitObj)
+    {
+        if (Object == null || !Object.HasStateAuthority) return;
+
+        var hitPlayer = hitObj.GetComponentInParent<PlayerMovement>();
+        if (hitPlayer == null || hitPlayer.HasStateAuthority) return; // Ignore self
 
         if (Time.time - _lastPenaltyTime < _cooldown) return;
 
-        // If the cube was pushed into another player fast enough, buffer a toxicity penalty
-        if (collision.relativeVelocity.magnitude >= _toxicSpeedThreshold)
+        _lastPenaltyTime = Time.time;
+        if (ToxicityCloudService.Instance != null)
         {
-            _lastPenaltyTime = Time.time;
             ToxicityCloudService.Instance.RecordToxicEvent(_toxicityPenalty);
         }
     }

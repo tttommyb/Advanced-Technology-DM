@@ -29,13 +29,15 @@ public class ToxicityMatchmaker : MonoBehaviour
         _activeRunner = Instantiate(_runnerPrefab);
 
         // 3. FillRoom packs sessions tightly; Shared Mode offloads server compute to Photon Cloud
+        var sceneManager = GetComponent<NetworkSceneManagerDefault>() ?? gameObject.AddComponent<NetworkSceneManagerDefault>();
+
         var result = await _activeRunner.StartGame(new StartGameArgs
         {
             GameMode = GameMode.Shared,
             SessionProperties = sessionProps,
             MatchmakingMode = MatchmakingMode.FillRoom,
             PlayerCount = 4,
-            SceneManager = GetComponent<NetworkSceneManagerDefault>() ?? gameObject.AddComponent<NetworkSceneManagerDefault>()
+            SceneManager = sceneManager
         });
 
         if (result.Ok)
