@@ -11,18 +11,15 @@ public class PushHandler : NetworkBehaviour
 
     private float _lastPenaltyTime;
 
-    // Called by PlayerPhysicsPush when the player walks into the crate
     public void Push(Vector3 direction)
     {
         if (Object == null) return;
 
-        // Claim authority if we don't have it yet
         if (!Object.HasStateAuthority)
         {
             Object.RequestStateAuthority();
         }
 
-        // Move the transform directly so NetworkTransform syncs it cleanly to all clients
         if (Object.HasStateAuthority)
         {
             transform.position += direction.normalized * _pushSpeed * Runner.DeltaTime;
@@ -39,7 +36,6 @@ public class PushHandler : NetworkBehaviour
         }
     }
 
-    // Detects when the pushed crate collides with another player
     private void OnTriggerEnter(Collider other)
     {
         CheckPlayerHit(other.gameObject);
