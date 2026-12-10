@@ -8,10 +8,8 @@ public class ToxicityMatchmaker : MonoBehaviour
     [SerializeField] private NetworkRunner _runnerPrefab;
     private NetworkRunner _activeRunner;
 
-    // Call this from your UI "Play" button
     public async void FindMatch(string playerId)
     {
-        // 1. Login and read cached toxicity (only hits PlayFab once per session)
         if (!ToxicityCloudService.Instance.IsAuthenticated)
         {
             await ToxicityCloudService.Instance.LoginAndFetchToxicityAsync(playerId);
@@ -20,7 +18,6 @@ public class ToxicityMatchmaker : MonoBehaviour
         int score = ToxicityCloudService.Instance.CachedToxicityScore;
         int tier = GetToxicityTier(score);
 
-        // 2. Use short property keys ("t") and integer values to minimize lobby payload size
         var sessionProps = new Dictionary<string, SessionProperty>
         {
             { "t", tier }
@@ -28,7 +25,6 @@ public class ToxicityMatchmaker : MonoBehaviour
 
         _activeRunner = Instantiate(_runnerPrefab);
 
-        // 3. FillRoom packs sessions tightly; Shared Mode offloads server compute to Photon Cloud
         var sceneManager = GetComponent<NetworkSceneManagerDefault>() ?? gameObject.AddComponent<NetworkSceneManagerDefault>();
 
         var result = await _activeRunner.StartGame(new StartGameArgs
@@ -49,8 +45,6 @@ public class ToxicityMatchmaker : MonoBehaviour
             Debug.LogError($"[Fusion] Matchmaking failed: {result.ShutdownReason}");
         }
     }
-
-    // Call this when leaving a match to flush buffered toxicity changes to PlayFab
     public async void LeaveMatchAndSync()
     {
         await ToxicityCloudService.Instance.FlushToxicityToCloudAsync();
